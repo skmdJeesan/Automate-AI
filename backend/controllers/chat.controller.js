@@ -52,7 +52,7 @@ export const agent_chat = async (req, res) => {
     const agent_graph = await create_agent_graph(agent_exist, req.user._id)
     const data = await agent_graph.invoke(
       { messages: [new HumanMessage(message.trim())] },
-      { configurable: { thread_id } }
+      { configurable: { thread_id }, recursionLimit: 5 }
     )
 
     const last_message = data.messages[data.messages.length - 1].content

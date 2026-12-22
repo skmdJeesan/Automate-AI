@@ -18,6 +18,15 @@ const llm = new ChatGroq({
 const client = new MongoClient(process.env.MONGO_URI);
 const checkpointer = new MongoDBSaver({ client, dbName: "chat_graph_db" });
 
+const limit_message_context = (msg, max_chars = 4000) => {
+  if(typeof msg !== 'string') return msg
+  if(msg.content.length <= max_chars) return msg
+  return {
+    ...msg,
+    content: msg.content.slice(0,4000) + `\ncontent truncated`
+  }
+}
+
 export const create_agent_graph = async (agent, user_id) => {
   const available_tools = await get_mcp_tools()
   const selected_tools = new Set(agent.tools ?? [])
@@ -32,7 +41,7 @@ export const create_agent_graph = async (agent, user_id) => {
   const llm_with_tools = llm.bindTools(mcp_tools)
 
   const chat_node = async (state) => {
-    const recent_messages = state.messages.slice(-4)
+    const recent_messages = state.messages.slice(-4).map((msg) => limit_message_context(msg))
     const response = await llm_with_tools.invoke(
       [new SystemMessage(system_prompt(agent)), ...recent_messages],
     )

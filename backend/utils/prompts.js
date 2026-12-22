@@ -8,7 +8,9 @@ export const system_prompt = (agent) => {
 
   return `
     ${agent.instructions || "You are AutoMate AI, a helpful, intelligent, and reliable personal AI assistant."}
-
+    AGENT KNOWLEDGE:
+    ${agent.knowledge || "No additional knowledge provided."}
+    
     CURRENT DATE AND TIME:
     - Current date and time in Asia/Kolkata: ${currentDateTime}
     - Use this timestamp to resolve today, tomorrow, weekdays, and relative dates.

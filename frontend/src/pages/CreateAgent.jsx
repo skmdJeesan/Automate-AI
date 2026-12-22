@@ -55,7 +55,8 @@ const CreateAgent = () => {
   const toggleToolSelection = (toolId) => {
     // if the tool is already selected, remove it from the selectedTools array, otherwise add it
     if (selectedTools.includes(toolId)) {
-      setSelectedTools(selectedTools.filter((id) => id !== toolId));
+      const filteredTools = selectedTools.filter((id) => id !== toolId);
+      setSelectedTools(filteredTools);
     } else {
       setSelectedTools([...selectedTools, toolId]);
     }
@@ -98,7 +99,6 @@ const CreateAgent = () => {
             Back to Home
           </Link>
         </header>
-
         <main className='mx-auto w-full max-w-3xl px-5 pb-12 pt-10 sm:px-8 sm:pt-14'>
           <div className='mb-9'>
             <div className='mb-5 grid size-12 place-items-center rounded-2xl bg-white text-zinc-900 shadow-[0_10px_40px_rgba(255,255,255,0.12)]'>
@@ -139,7 +139,7 @@ const CreateAgent = () => {
                 </label>
                 <Input
                   placeholder="Instructions for the agent to follow.."
-                  maxLength={100}
+                  maxLength={1000}
                   required
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
@@ -154,7 +154,7 @@ const CreateAgent = () => {
                 </label>
                 <Textarea
                   placeholder="Knowledge base for the agent to refer to.."
-                  maxLength={100}
+                  maxLength={1000}
                   required
                   value={knowledge}
                   onChange={(e) => setKnowledge(e.target.value)}
@@ -216,8 +216,6 @@ const CreateAgent = () => {
             </div>
           </form>
         </main>
-
-
       </div>
     </div>
   )

@@ -12,9 +12,9 @@ const server = new McpServer({
 
 const tavily_search_tool = process.env.TAVILY_API_KEY
   ? new TavilySearch({
-    maxResults: 5,
-    topic: "general",
-  })
+      maxResults: 5,
+      topic: "general",
+    })
   : null
 
 server.registerTool(
@@ -31,8 +31,9 @@ server.registerTool(
     }
 
     try {
-      const results = await tavily_search_tool.invoke(query)
-      return { content: [{ type: 'text', text: JSON.stringify(results) }] }
+      const results = await tavily_search_tool.invoke({ query })
+      const text = typeof results === 'string' ? results : JSON.stringify(results)
+      return { content: [{ type: 'text', text }] }
     } catch (error) {
       console.error('web search failed:', error)
       return {

@@ -21,6 +21,7 @@ const adapter = new MCPAdapter({
 
 export const get_mcp_tools = async () => {
   const tools = await adapter.listTools()
-  console.log(tools.map(tool => tool.name))
+  // console.log(tools.map(tool => tool.name))
   return tools
 }
+// get_mcp_tools()

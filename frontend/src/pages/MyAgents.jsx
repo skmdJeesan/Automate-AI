@@ -142,6 +142,16 @@ const MyAgents = () => {
                     <p className="text-sm text-zinc-400">
                       {agent.instructions}
                     </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {agent.tools.map((tool, index) => (
+                        <span
+                          key={index}
+                          className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/10 px-2 py-1 text-xs text-zinc-300"
+                        >
+                          {tool}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                   <div className="mt-3 flex items-center justify-end gap-2 border-t border-white/10 pt-2">
                     <Button

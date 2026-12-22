@@ -21,8 +21,6 @@ const App = () => {
     const fetch_user = async () => {
       try {
         const user_data = await get_me()
-        // const ai = await chat('what is the meaning of life?')
-        // console.log(ai)
         dispatch(setUserData(user_data))
       } catch (error) {
         console.log(error)
