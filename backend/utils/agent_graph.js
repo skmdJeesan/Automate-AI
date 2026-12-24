@@ -19,11 +19,11 @@ const client = new MongoClient(process.env.MONGO_URI);
 const checkpointer = new MongoDBSaver({ client, dbName: "chat_graph_db" });
 
 const limit_message_context = (msg, max_chars = 4000) => {
-  if(typeof msg !== 'string') return msg
+  if(typeof msg.content !== 'string') return msg
   if(msg.content.length <= max_chars) return msg
   return {
     ...msg,
-    content: msg.content.slice(0,4000) + `\ncontent truncated`
+    content: msg.content.slice(0,4000) + `\n[content truncated]`
   }
 }
 

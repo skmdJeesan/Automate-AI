@@ -52,7 +52,7 @@ const App = () => {
           <Route path='/' element={!userData ? <Navigate to={'/login'}/> : <Home />} />
           <Route path='/agents' element={!userData ? <Navigate to={'/login'}/> : <MyAgents />} />
           <Route path='/agent/new' element={!userData ? <Navigate to={'/login'}/> : <CreateAgent />} />
-          <Route path='/integration' element={!userData ? <Navigate to={'/login'}/> : <Integration />} />
+          <Route path='/integrations' element={!userData ? <Navigate to={'/login'}/> : <Integration />} />
           <Route path='/billings' element={!userData ? <Navigate to={'/login'}/> : <Billings />} />
           <Route path='/login' element={userData ? <Navigate to={'/'}/> : <Login />} />
         </Routes>

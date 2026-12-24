@@ -158,16 +158,16 @@ const Home = () => {
                       <ImagePlus size={16} />
                     </Button>
                     <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
+                      <DropdownMenuTrigger
+                        render={<Button
                           type="button"
                           variant="ghost"
                           className="h-8 flex items-center max-w-48 gap-1.5 cursor-pointer rounded-lg border border-white/10 bg-white/5 px-2.5 text-xs text-zinc-300 hover:bg-white/10 hover:text-white"
-                        >
-                          <Bot size={16} />
-                          <span className="truncate mt-1">{selectedAgent || "Agent Not Selected"}</span>
-                          <ChevronDown size={16} className="text-zinc-400 mt-1" />
-                        </Button>
+                        />}
+                      >
+                        <Bot size={16} />
+                        <span className="truncate mt-1">{selectedAgent || "Agent Not Selected"}</span>
+                        <ChevronDown size={16} className="text-zinc-400 mt-1" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="start" side="top" className={`mb-2 w-60 ${menuContent}`}>
                         {!agents && <DropdownMenuItem className={menuItem}>No Agent Found</DropdownMenuItem>}

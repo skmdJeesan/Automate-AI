@@ -67,7 +67,7 @@ const Header = () => {
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem>
-                <Link to={`/integration`} className='flex items-center gap-2 w-full'>
+                <Link to={`/integrations`} className='flex items-center gap-2 w-full'>
                   <Settings2 size={14} /> Integration
                 </Link>
               </DropdownMenuItem>
