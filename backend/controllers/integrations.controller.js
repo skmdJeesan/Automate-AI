@@ -18,6 +18,7 @@ export const connect_google = async (req, res) => {
     const url = google_oauth_client.generateAuthUrl({
       access_type: 'offline',
       scope: scopes,
+      include_granted_scopes: true,
       state,
       prompt: 'consent'
     })
@@ -70,6 +71,15 @@ export const google_callback = async (req, res) => {
         ...filter,
         services: [],
         tokens: {}
+      })
+    }
+
+    if (!tokens.refresh_token && (
+      !connection.tokens?.refresh_token || connection.status === 'expired'
+    )) {
+      return res.status(400).json({
+        success: false,
+        message: 'Google did not issue a new refresh token. Revoke Automate AI access from your Google Account permissions, then connect again.'
       })
     }
 
