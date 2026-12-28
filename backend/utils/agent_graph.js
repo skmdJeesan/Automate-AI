@@ -73,7 +73,7 @@ export const create_agent_graph = async (agent, user_id) => {
     final_tools.push(new DynamicStructuredTool({
       name: 'send_email',
       description: 
-      `Send an email using the authenticated user's connected Gmail account.
+      ` Send an email using the authenticated user's connected Gmail account.
         Infer a suitable email subject and body from the user's request.
         If the user says "send an email and say hello":
         - Subject: Hello
@@ -94,6 +94,42 @@ export const create_agent_graph = async (agent, user_id) => {
     }))
   }
 
+  const create_calendar_event_tool = find_mcp_tool(available_tools, ['create_calendar_event', 'automate_create_calendar_event'])
+  if (selected_tools.has('create_calendar_event') || selected_tools.has('create_event')) {
+    if (!create_calendar_event_tool) throw new Error('The selected create_calendar_event_tool MCP tool is unavailable.')
+
+    final_tools.push(new DynamicStructuredTool({
+      name: 'create_calendar_event',
+      description: 
+      ` Create an event in the authenticated user's primary Google Calendar.
+        Infer the title and description from the user's request.
+        Date and time rules:
+        - Interpret today, tomorrow, and weekday references using the current date and time supplied in the conversation.
+        - Default timezone: Asia/Kolkata.
+        - If duration is missing, use 30 minutes.
+        - Use ISO 8601 date-time strings with explicit timezone offsets.
+        - If an essential meeting time is missing and cannot be inferred, ask the user instead of inventing a time.
+        The application requires explicit approval before creating an event.`,
+      schema: z.object({
+        summary: z.string().trim().min(1).max(255).describe('event title'),
+        description: z.string().trim().max(10000).optional().describe('event description'),
+        start_time: z.string().trim().min(1).max(255).describe('event start in ISO 8601 with timezone offset'),
+        end_time: z.string().trim().min(1).max(255).describe('event end in ISO 8601 with timezone offset'),
+        timezone: z.string().trim().min(1).max(255).optional().describe('timezone')
+      }),
+      func: async ({ summary, description, start_time, end_time, timezone }) =>
+        create_calendar_event_tool.invoke({
+          auth_token: make_auth_token(user_id),
+          summary,
+          description,
+          start_time,
+          end_time,
+          timezone
+        })
+    }))
+  }
+
+
   const llm_with_tools = llm.bindTools(final_tools)
 
   const chat_node = async (state) => {
@@ -104,7 +140,7 @@ export const create_agent_graph = async (agent, user_id) => {
     return { messages: [response] }
   }
 
-  const approval_required_tools = new Set(['send_email', 'gmail_send', 'create_calender_event', 'publish_insta_image'])
+  const approval_required_tools = new Set(['send_email', 'gmail_send', 'publish_insta_image']) // 'create_calendar_event'
   const tool_node = new ToolNode(final_tools)
   const action_approval_node = () => { }
 

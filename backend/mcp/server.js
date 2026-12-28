@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio, StdioServerTransport } from "@modelcontextprotocol/server/stdio";
-import { z } from "zod";
+import { success, z } from "zod";
 import { TavilySearch } from "@langchain/tavily";
 import dotenv from 'dotenv'
 import jwt from 'jsonwebtoken'
@@ -172,6 +172,110 @@ server.registerTool(
         content: [{ 
           type: 'text',
           text: 'Send email failed. The email provider returned an error; no email was sent.'
+        }]
+      }
+    }
+  }
+)
+
+server.registerTool(
+  'create_calendar_event',
+  {
+    description: `Create a calendar event in the authenticated user's connected Google Calendar account. Only execute after user approval.`,
+    inputSchema: z.object({ 
+      auth_token: z.string().trim().min(1),
+      summary: z.string().trim().min(1).max(255),
+      description: z.string().trim().max(10000).optional(),
+      start_time: z.string().trim().min(1).max(255),
+      end_time: z.string().trim().min(1).max(255),
+      timezone: z.string().trim().min(1).max(255).optional()
+    })
+  },
+  async ({ auth_token, summary, description, start_time, end_time, timezone }) => {
+    try {
+      const user_id = verify_auth_token(auth_token)
+      const { oauth_client, integration } = await get_google_oauth_client(user_id, 'calendar')
+      const calendar = google.calendar({
+        version: 'v3',
+        auth: oauth_client
+      })
+
+      const start = new Date(start_time).toISOString()
+      const end = new Date(end_time).toISOString()
+
+      if(end <= start) {
+        return {
+          content: [{
+            type: 'text',
+            text: 'The event end time must be greater than event start time.'
+          }]
+        }
+      }
+
+      if(start <= new Date()) {
+        return {
+          content: [{
+            type: 'text',
+            text: 'The event start time must be in future.'
+          }]
+        }
+      }
+
+      const event = {
+        summary,
+        description: (description || ''),
+        start: {
+          dateTime: start,
+          timeZone: timezone || 'Asia/Kolkata'
+        },
+        end: {
+          dateTime: end,
+          timeZone: timezone || 'Asia/Kolkata'
+        }
+      }
+
+      let response
+      try {
+        response = await calendar.events.insert({
+          calendarId: 'primary',
+          requestBody: event
+        })
+      } catch (error) {
+        if (error?.response?.data?.error === 'invalid_grant') {
+          integration.status = 'expired'
+          await integration.save()
+          return {
+            content: [{
+              type: 'text',
+              text: 'Google authorization has expired or been revoked. Reconnect Google in Integrations, then try creating the calendar event again. No event was created.'
+            }]
+          }
+        }
+        throw error
+      }
+
+      return {
+        content: [{ 
+          type: 'text',
+          text: JSON.stringify({
+            success: true,
+            message: 'Calendar event created successfully.',
+            event: {
+              id: response.data.id,
+              summary: response.data.summary,
+              start: response.data.start,
+              end: response.data.end,
+              htmlLink: response.data.htmlLink
+            }
+          })
+        }]
+      }
+    } catch (error) {
+      console.error('calendar event creation failed:', error)
+      return {
+        content: [{ 
+          type: 'text',
+          text: 'Calendar event creation failed. Check that Google Calendar is connected and the event time is valid. No event was created.'
         }]
       }
     }

@@ -7,6 +7,7 @@ import { LuCalculator } from "react-icons/lu";
 import { CiGlobe } from "react-icons/ci";
 import { SiGmail } from "react-icons/si";
 import { MdOutgoingMail } from "react-icons/md";
+import { LuCalendarDays } from "react-icons/lu";
 import { Button } from '@base-ui/react/button';
 import { create_agent } from '@/features/agent.js';
 
@@ -38,6 +39,12 @@ const available_tools = [
     name: 'Send Emails',
     icon: MdOutgoingMail,
     description: 'Compose and send emails through your Gmail account.',
+  },
+  {
+    id: 'create_calendar_event',
+    name: 'Google Calendar',
+    icon: LuCalendarDays,
+    description: 'Create events in your connected Google Calendar.',
   }
 ]
 
