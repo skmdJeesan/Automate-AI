@@ -118,9 +118,13 @@ const INSTAGRAM_APP_ID = process.env.INSTAGRAM_APP_ID
 const INSTAGRAM_CONFIG_ID = process.env.INSTAGRAM_CONFIG_ID
 const INSTAGRAM_APP_SECRET = process.env.INSTAGRAM_APP_SECRET
 const INSTAGRAM_REDIRECT_URI = process.env.INSTAGRAM_REDIRECT_URI
-const INSTAGRAM_GRAPH_VERSION = process.env.INSTAGRAM_GRAPH_VERSION || 'v23.0'
+const INSTAGRAM_GRAPH_VERSION = process.env.INSTAGRAM_GRAPH_VERSION || 'v27.0'
 
-const INSTAGRAM_SCOPES = ['instagram_basic', 'instagram_content_publish']
+const INSTAGRAM_SCOPES = [
+  'instagram_basic',
+  'instagram_content_publish',
+  'pages_read_engagement'
+]
 
 export const connect_instagram = async (req, res) => {
   try {

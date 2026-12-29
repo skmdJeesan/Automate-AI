@@ -3,7 +3,7 @@ import { Input } from '@base-ui/react/input';
 import { ArrowLeft, Bot, Check, Workflow } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { LuCalculator } from "react-icons/lu";
+import { LuCalculator, LuInstagram } from "react-icons/lu";
 import { CiGlobe } from "react-icons/ci";
 import { SiGmail } from "react-icons/si";
 import { MdOutgoingMail } from "react-icons/md";
@@ -45,6 +45,18 @@ const available_tools = [
     name: 'Google Calendar',
     icon: LuCalendarDays,
     description: 'Create events in your connected Google Calendar.',
+  },
+  {
+    id: 'list_calendar_events',
+    name: 'List Calendar Events',
+    icon: LuCalendarDays,
+    description: 'View events in your connected Google Calendar.',
+  },
+  {
+    id: 'instagram_post',
+    name: 'Post On Instagram',
+    icon: LuInstagram,
+    description: 'Post contents on your connected instagram account'
   }
 ]
 

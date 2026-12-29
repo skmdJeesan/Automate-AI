@@ -1,13 +1,14 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import Header from '@/components/Header'
-import { ArrowUpIcon, Bot, ChevronDown, ImagePlus, Loader2, MessageCircle, Plus, User, Workflow } from 'lucide-react'
+import ApprovalCard from '@/components/ApprovalCard'
+import { ArrowUpIcon, Bot, ChevronDown, ImagePlus, Loader2, MessageCircle, Plus, Trash2, Workflow } from 'lucide-react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@base-ui/react/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { setSelectedAgent } from '@/redux/agentSlice.js'
 import { Link } from 'react-router-dom'
-import { chat, chat_with_agent } from '@/features/chat.js'
+import { agent_resume, chat, chat_with_agent } from '@/features/chat.js'
 
 
 const gradient_bg = 'radial-gradient(ellipse 80% 60% at 50% 0%, #2b2f3a 0%, #191b21 55%, #121317 100%)'
@@ -28,22 +29,208 @@ const Home = () => {
   const [inputMessage, setInputMessage] = useState('')
   const [loading, setLoading] = useState(false)
 
+  const [selectedImage, setSelectedImage] = useState(null) // frontend image
+  const [uploadedImage, setUploadedImage] = useState(null) // backend image
+  const [imagePreview, setImagePreview] = useState('')
+  const [imageUploading, setImageUploading] = useState(false)
+  const imageInputRef = useRef(null)
+
+  const [pendingApproval, setPendingApproval] = useState(null)
+  const [approvalLoading, setApprovalLoading] = useState(false)
+
+  const handleSelectImage = (e) => {
+    const file = e.target.files[0];
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setMessages((prev) => [...prev, {
+        role: 'assistant',
+        content: 'please select a valid image file'
+      }])
+      return
+    }
+    setSelectedImage(file)
+    setUploadedImage(null)
+    if (imagePreview) URL.revokeObjectURL(imagePreview)
+    setImagePreview(URL.createObjectURL(file))
+  }
+
+  const clearSelectedImage = () => {
+    if (imagePreview) URL.revokeObjectURL(imagePreview)
+    setSelectedImage(null)
+    setUploadedImage(null)
+    setImagePreview('')
+    if (imageInputRef.current) imageInputRef.current.value = ''
+  }
+
+  const uploadOnCloudinary = async () => {
+    if (uploadedImage?.secure_url) return uploadedImage
+    if (!selectedImage) return null
+
+    const cloud_name = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
+    const cloud_preset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET
+
+    if (!cloud_name || !cloud_preset) {
+      throw new Error('Cloudinary config missing. set VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET in frontend .env')
+    }
+
+    setImageUploading(true)
+    try {
+      const form_data = new FormData()
+      form_data.append('file', selectedImage)
+      form_data.append('upload_preset', cloud_preset)
+      form_data.append('folder', cloud_name)
+      const response = await fetch(`https://api.cloudinary.com/v1_1/${cloud_name}/image/upload`, {
+        method: 'POST',
+        body: form_data
+      })
+      const data = await response.json()
+      if (!response.ok || !data?.secure_url) {
+        throw new Error(data?.error?.message || 'Image upload on cloudinary failed!')
+      }
+      const image = {
+        secure_url: data.secure_url,
+        public_id: data.public_id,
+        width: data.width,
+        height: data.height,
+        format: data.format
+      }
+
+      setUploadedImage(image)
+      return image
+    } catch (error) {
+      console.error('Cloudinary image upload failed:', error)
+      throw error
+    } finally {
+      setImageUploading(false)
+    }
+  }
+
+  const createPendingApproval = (res) => {
+    const approval_data = res.interrupts[0]?.value
+    if (!approval_data) return false
+
+    if (approval_data.type === 'email_approval') {
+      setPendingApproval({
+        type: 'email',
+        email: {
+          to: approval_data.email?.to ?? '',
+          subject: approval_data.email?.subject ?? '',
+          body: approval_data.email?.body ?? '',
+        }
+      })
+      const aiMessage = {
+        role: 'assistant',
+        text: approval_data.message || 'Something went wrong!'
+      }
+      setMessages(prevMessages => [...prevMessages, aiMessage])
+      return true
+    }
+    if (approval_data.type === 'create_event_approval') {
+      setPendingApproval({
+        type: 'calendar',
+        event: {
+          summary: approval_data.event?.summary ?? '',
+          description: approval_data.event?.description ?? '',
+          start_time: approval_data.event?.start_time ?? '',
+          end_time: approval_data.event?.end_time ?? '',
+          timezone: approval_data.event?.timezone ?? 'Asia/Kolkata',
+        }
+      })
+      const aiMessage = {
+        role: 'assistant',
+        text: approval_data.message || 'Something went wrong!'
+      }
+      setMessages(prevMessages => [...prevMessages, aiMessage])
+      return true
+    }
+    if (approval_data.type === 'instagram_post_approval') {
+      setPendingApproval({
+        type: 'instagram',
+        post: {
+          image_url: approval_data.post?.image_url ?? '',
+          caption: approval_data.post?.caption ?? '',
+        }
+      })
+      const aiMessage = {
+        role: 'assistant',
+        text: approval_data.message || 'Something went wrong!'
+      }
+      setMessages(prevMessages => [...prevMessages, aiMessage])
+      return true
+    }
+
+    return false
+  }
+
+  const handleApproval = async (approved) => {
+    if (!pendingApproval || !selectedAgent || approvalLoading) return
+
+    setApprovalLoading(true)
+    try {
+      const res = await agent_resume(selectedAgent, approved)
+      setPendingApproval(null)
+
+      if (res.interrupted && createPendingApproval(res)) return
+
+      setMessages(prevMessages => [...prevMessages, {
+        role: 'assistant',
+        text: res?.ai_response || (approved ? 'The action was approved.' : 'The action was rejected.')
+      }])
+    } catch (error) {
+      console.log(error.response?.data?.message || error.message || 'An error occurred while resuming the approval.')
+      setMessages(prevMessages => [...prevMessages, {
+        role: 'assistant',
+        text: 'Sorry, I could not complete the approval.'
+      }])
+      setPendingApproval(null)
+    } finally {
+      setApprovalLoading(false)
+    }
+  }
+
   const handleSendMessage = async (e) => {
     e.preventDefault()
+    if ((!inputMessage && !selectedImage) || imageUploading || approvalLoading || pendingApproval) return
     setLoading(true)
-    if (!inputMessage.trim()) return
+
+    const visibleText = inputMessage.trim()
+    let msg = visibleText
+    if (!visibleText) {
+      setLoading(false)
+      return
+    }
+
+    let image = uploadedImage
+    if (selectedImage && !image?.secure_url) {
+      try {
+        image = await uploadOnCloudinary()
+      } catch (error) {
+        setMessages((prevMessages) => [...prevMessages, {
+          role: 'assistant',
+          text: error instanceof Error ? `Image upload failed: ${error.message}` : 'Image upload failed.'
+        }])
+        setLoading(false)
+        return
+      }
+    }
+
+    if (image?.secure_url) {
+      msg += `\nImage URL: ${image.secure_url}`
+    }
 
     const newMessage = {
       role: 'user',
-      text: inputMessage.trim()
+      text: visibleText,
+      imageUrl: image?.secure_url || null
     }
 
-    setMessages([...messages, newMessage])
+    setMessages((prevMessages) => [...prevMessages, newMessage])
     setInputMessage('')
+    setImagePreview('')
 
     if (!selectedAgent || selectedAgent === '') {
       try {
-        const res = await chat(inputMessage.trim())
+        const res = await chat(msg)
         const aiMessage = {
           role: 'assistant',
           text: res?.ai_response || 'Sorry, I could not process your request.'
@@ -61,7 +248,10 @@ const Home = () => {
       }
     } else {
       try {
-        const res = await chat_with_agent(inputMessage.trim(), selectedAgent)
+        const res = await chat_with_agent(msg, selectedAgent)
+        if (res.interrupted && createPendingApproval(res)) {
+          return
+        }
         const aiMessage = {
           role: 'assistant',
           text: res?.ai_response || 'Sorry, I could not process your request.'
@@ -111,7 +301,12 @@ const Home = () => {
                       <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                         {message.role === 'user'
                           ? <div className="flex gap-3 items-start">
-                            <p className="whitespace-pre-wrap text-zinc-800 bg-white/90 px-2 py-0.5 rounded-2xl">{message.text}</p>
+                            <div className="max-w-[85%] rounded-2xl bg-white/90 p-2 text-zinc-800">
+                              {message.imageUrl && (
+                                <img src={message.imageUrl} alt="Attached to message" className="mb-2 max-h-64 max-w-full rounded-xl object-contain" />
+                              )}
+                              <p className="whitespace-pre-wrap">{message.text}</p>
+                            </div>
                             <div className="h-7 w-7 rounded-md flex items-center justify-center overflow-hidden">
                               <img src={userData?.profile} alt="profile" className="w-full h-full object-cover" />
                             </div>
@@ -129,11 +324,28 @@ const Home = () => {
                     ))}
                   </div>
                 )}
+                <ApprovalCard
+                  pendingApproval={pendingApproval}
+                  approvalLoading={approvalLoading}
+                  onApproval={handleApproval}
+                />
               </div>
             </div>
 
             <div className="z-20 w-full shrink-0 px-3 pb-3 pt-2 sm:px-5 sm:pb-4">
               <form onSubmit={handleSendMessage} className={`mx-auto w-full max-w-2xl rounded-2xl p-3 transition-colors focus-within:border-white/25 ${darkPanel}`}>
+                {imagePreview && (
+                  <div className="mb-2 flex items-start gap-2 rounded-xl border border-white/10 bg-black/20 p-2">
+                    <img src={imagePreview} alt="Selected upload preview" className="size-20 rounded-lg object-cover" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs text-zinc-300">{selectedImage?.name}</p>
+                      <p className="mt-1 text-[11px] text-zinc-500">
+                        {uploadedImage ? "Uploaded to Cloudinary" : "Will upload to Cloudinary when sent"}
+                      </p>
+                      <Button type="button" variant="ghost" size="icon" aria-label="Remove image" onClick={clearSelectedImage} className="size-8 text-zinc-400 hover:text-red-400 cursor-pointer"><Trash2 size={15} /></Button>
+                    </div>
+                  </div>
+                )}
                 <Textarea
                   value={inputMessage} onChange={(e) => setInputMessage(e.target.value)}
                   onKeyDown={(e) => {
@@ -149,12 +361,14 @@ const Home = () => {
                 <div className="flex items-center justify-between gap-3 pt-2">
                   <div className="flex min-w-0 items-center gap-2">
                     <Button
+                      onClick={() => imageInputRef.current.click()}
                       type='button'
                       variant='ghost'
                       aria-label='Attach Image'
                       title='Attach Image'
                       className='size-8 rounded-lg text-zinc-300 hover:bg-white/10 hover:text-white flex items-center justify-center cursor-pointer'
                     >
+                      <input type="file" hidden ref={imageInputRef} onChange={(e) => handleSelectImage(e)} />
                       <ImagePlus size={16} />
                     </Button>
                     <DropdownMenu>

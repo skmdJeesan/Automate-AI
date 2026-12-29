@@ -60,6 +60,16 @@ const MyAgents = () => {
     }
   }
 
+  const name = {
+    calculator: 'Calculator',
+    web_search: 'Web Search',
+    gmail_read: 'Read Gmails',
+    gmail_send: 'Send Gmails',
+    create_calendar_event: 'Google calendar',
+    list_calendar_events: 'List Calendar Events',
+    instagram_post: 'Post On Instagram'
+  }
+
   return (
     <div
       className='relative min-h-screen text-white'
@@ -130,13 +140,13 @@ const MyAgents = () => {
               {filteredAgents.map((agent) => (
                 <div
                   key={agent._id}
-                  className="rounded-2xl border border-white/10 bg-white/4 p-5 text-white shadow-[0_10px_40px_rgba(255,255,255,0.12)] backdrop-blur-xl transition-colors duration-300 hover:border-white/20"
+                  className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/4 p-5 text-white shadow-[0_10px_40px_rgba(255,255,255,0.12)] backdrop-blur-xl transition-colors duration-300 hover:border-white/20"
                 >
                   <div className="flex flex-col gap-1">
                     <div className='mb-1 grid size-12 place-items-center rounded-2xl bg-white text-zinc-900 shadow-[0_10px_40px_rgba(255,255,255,0.12)]'>
                       <Bot size={20} />
                     </div>
-                    <h2 className="text-lg font-semibold tracking-tight text-white">
+                    <h2 className="text-lg font-semibold tracking-tight text-white capitalize -mb-1">
                       {agent.name}
                     </h2>
                     <p className="text-sm text-zinc-400">
@@ -146,9 +156,9 @@ const MyAgents = () => {
                       {agent.tools.map((tool, index) => (
                         <span
                           key={index}
-                          className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/10 px-2 py-1 text-xs text-zinc-300"
+                          className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/10 px-1.5 py-0.5 text-xs text-zinc-300"
                         >
-                          {tool}
+                          {name[tool]}
                         </span>
                       ))}
                     </div>
