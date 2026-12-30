@@ -2,6 +2,7 @@ import { HumanMessage } from "@langchain/core/messages"
 import chat_graph from "../utils/chat_graph.js"
 import Agent from "../models/agent.model.js"
 import { create_agent_graph, resume_agent_graph } from "../utils/agent_graph.js"
+import { deduct_credits } from "../utils/deduct_credits.js"
 
 export const chat = async (req, res) => {
   try {
@@ -18,6 +19,8 @@ export const chat = async (req, res) => {
       { messages: [new HumanMessage(message.trim())] },
       { configurable: { thread_id } }
     )
+
+    await deduct_credits({user_id: req.user._id, credits: 1})
 
     const last_message = data.messages[data.messages.length - 1].content
     return res.status(200).json({
@@ -55,6 +58,8 @@ export const agent_chat = async (req, res) => {
       { configurable: { thread_id }, recursionLimit: 5 }
     )
 
+    await deduct_credits({user_id: req.user._id, credits: 5})
+
     const last_message = data.messages[data.messages.length - 1].content
     return res.status(200).json({
       ai_response: last_message,
@@ -86,6 +91,7 @@ export const approve_tool = async (req, res) => {
     const thread_id = `agent:${agent_exist._id}:${req.user._id}`
     const result = await resume_agent_graph({agent: agent_exist, thread_id, user_id, approved})
 
+    await deduct_credits({user_id: req.user._id, credits: 5})
     return res.status(200).json(result)
   } catch (error) {
     return res.status(500).json({

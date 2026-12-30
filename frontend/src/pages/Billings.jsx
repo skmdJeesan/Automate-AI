@@ -1,4 +1,6 @@
+import { create_order, verify_order } from '@/features/payment.js'
 import { ArrowLeft, ArrowRight, Check, Coins, Crown, Sparkles, Users, Workflow, Zap } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 const gradientBg = 'radial-gradient(ellipse 80% 60% at 50% 0%, #202127 0%, #15161a 55%, #101114 100%)'
@@ -40,6 +42,56 @@ const plans = [
 ]
 
 const Billings = () => {
+  const [loadingPlan, setLoadingPlan] = useState(null)
+  const [purchaseError, setPurchaseError] = useState('')
+  const [purchaseMessage, setPurchaseMessage] = useState('')
+
+  const handlePurchase = async (planId) => {
+    if (planId === 'starter' || loadingPlan) return
+
+    setLoadingPlan(planId)
+    setPurchaseError('')
+    setPurchaseMessage('')
+
+    try {
+      const orderData = await create_order(planId)
+      const { order, plan: purchasedPlan, key_id } = orderData || {}
+      if (!order?.id || !key_id) {
+        throw new Error('Invalid order response from server.')
+      }
+      if (typeof window.Razorpay !== 'function') {
+        throw new Error('Razorpay Checkout did not load. Refresh the page and try again.')
+      }
+
+      const options = {
+        key: key_id,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'Automate AI',
+        description: `${purchasedPlan.name} Plan - ${purchasedPlan.credits} Credits`,
+        order_id: order.id,
+        handler: async (response) => {
+          try {
+            await verify_order(response)
+            setPurchaseMessage(`Payment verified. ${purchasedPlan.credits} credits added.`)
+          } catch (error) {
+            setPurchaseError(error.response?.data?.message || error.message || 'Could not verify your payment.')
+          } finally {
+            setLoadingPlan(null)
+          }
+        },
+        modal: {
+          ondismiss: () => setLoadingPlan(null)
+        }
+      }
+
+      const checkout = new window.Razorpay(options)
+      checkout.open()
+    } catch (error) {
+      setPurchaseError(error.response?.data?.message || error.message || 'Could not start checkout.')
+      setLoadingPlan(null)
+    }
+  }
   return (
     <div
       className="relative min-h-screen overflow-hidden text-white"
@@ -74,6 +126,17 @@ const Billings = () => {
             Get the credits you need to chat with AI, use powerful tools, and automate your everyday tasks.
           </p>
         </section>
+
+        {purchaseError && (
+          <p role="alert" className="mx-auto mt-5 max-w-2xl text-center text-sm text-red-400">
+            {purchaseError}
+          </p>
+        )}
+        {purchaseMessage && (
+          <p role="status" className="mx-auto mt-5 max-w-2xl text-center text-sm text-emerald-400">
+            {purchaseMessage}
+          </p>
+        )}
 
         <section aria-label="Pricing plans" className="mx-auto mt-10 grid max-w-[1200px] grid-cols-1 items-stretch gap-5 md:grid-cols-3 md:gap-4">
           {plans.map((plan) => {
@@ -134,14 +197,15 @@ const Billings = () => {
 
                   <button
                     type="button"
-                    disabled={plan.disabled}
+                    onClick={() => handlePurchase(plan.id)}
+                    disabled={plan.disabled || Boolean(loadingPlan)}
                     className={`mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-[13px] font-semibold transition-colors ${
                       plan.popular
                         ? 'bg-white text-zinc-900 hover:bg-zinc-200'
                         : 'bg-white/[0.07] text-zinc-200 hover:bg-white/[0.11]'
                     } disabled:cursor-default disabled:hover:bg-white/[0.07] cursor-pointer`}
                   >
-                    {plan.button_text}
+                    {loadingPlan === plan.id ? 'Opening checkout…' : plan.button_text}
                     {!plan.disabled && <ArrowRight size={16} />}
                   </button>
                 </div>

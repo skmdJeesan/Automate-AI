@@ -98,6 +98,14 @@ const Header = () => {
             </DropdownMenuGroup>
             <DropdownMenuSeparator className={menuSeparator} />
             <DropdownMenuGroup>
+              <DropdownMenuLabel className={`flex items-center gap-3 p-1`}>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-zinc-400">Credits left: {userData.credits}</p>
+                </div>
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator className={menuSeparator} />
+            <DropdownMenuGroup>
               <DropdownMenuItem>
                 <button className='flex items-center gap-2 cursor-pointer w-full' onClick={handle_logout}>
                   {loading ? 'Logging out..' : <><LogOut size={14} /> Log Out</>}

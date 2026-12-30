@@ -7,6 +7,7 @@ import auth_router from './routers/auth.route.js'
 import agent_router from './routers/agent.route.js'
 import chat_router from './routers/chat.route.js'
 import integration_router from './routers/integration.route.js'
+import payment_router from './routers/payment.route.js'
 
 dotenv.config()
 const port = process.env.PORT || 7000
@@ -25,6 +26,7 @@ app.use('/api/auth', auth_router)
 app.use('/api/agent', agent_router)
 app.use('/api/chat', chat_router)
 app.use('/api/integrations', integration_router)
+app.use('/api/payment', payment_router)
 
 // health check
 app.get('/', async (req, res) => {
