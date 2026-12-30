@@ -634,7 +634,7 @@ server.registerTool(
 const main = async () => {
   const transport = new StdioServerTransport()
   await server.connect(transport)
-  console.error(`mcp server started successfully`)
+  console.log(`mcp server started successfully`)
 }
 
 main().catch((error) => {
