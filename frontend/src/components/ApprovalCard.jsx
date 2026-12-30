@@ -91,7 +91,7 @@ const ApprovalCard = ({ pendingApproval, approvalLoading, onApproval }) => {
           variant="ghost"
           disabled={approvalLoading}
           onClick={() => onApproval(false)}
-          className="h-9 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-zinc-300 hover:bg-red-400/10 hover:text-red-300"
+          className="flex items-center py-1.5 cursor-pointer rounded-xl border border-white/10 bg-white/[0.04] px-3 text-zinc-300 hover:bg-red-400/10 hover:text-red-300"
         >
           {approvalLoading ? <Loader2 size={15} className="animate-spin" /> : <X size={15} />}
           Reject
@@ -100,7 +100,7 @@ const ApprovalCard = ({ pendingApproval, approvalLoading, onApproval }) => {
           type="button"
           disabled={approvalLoading}
           onClick={() => onApproval(true)}
-          className="h-9 rounded-xl border-0 bg-white px-3 text-zinc-900 hover:bg-zinc-200"
+          className="flex items-center py-1.5 cursor-pointer rounded-xl border-0 bg-white px-3 text-zinc-900 hover:bg-zinc-200"
         >
           {approvalLoading ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
           Approve

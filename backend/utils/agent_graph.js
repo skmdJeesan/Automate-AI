@@ -90,7 +90,6 @@ export const create_agent_graph = async (agent, user_id) => {
   const selected_tools = new Set(agent.tools || [])
 
   const final_tools = []
-
   const web_search_tool = find_mcp_tool(available_tools, ['web_search', 'automate_web_search'])
   if (selected_tools.has('web_search')) {
     if (!web_search_tool) throw new Error('The selected web_search MCP tool is unavailable.')
@@ -112,7 +111,7 @@ export const create_agent_graph = async (agent, user_id) => {
     final_tools.push(new DynamicStructuredTool({
       name: 'send_email',
       description:
-        ` Send an email using the authenticated user's connected Gmail account.
+      ` Send an email using the authenticated user's connected Gmail account.
         Infer a suitable email subject and body from the user's request.
         If the user says "send an email and say hello":
         - Subject: Hello
@@ -140,7 +139,7 @@ export const create_agent_graph = async (agent, user_id) => {
     final_tools.push(new DynamicStructuredTool({
       name: 'list_emails',
       description:
-        ` Search or list emails from the authenticated user's connected Gmail.
+      ` Search or list emails from the authenticated user's connected Gmail.
 
         Examples:
         - Show my latest emails.
@@ -180,7 +179,7 @@ export const create_agent_graph = async (agent, user_id) => {
     final_tools.push(new DynamicStructuredTool({
       name: 'create_calendar_event',
       description:
-        ` Create an event in the authenticated user's primary Google Calendar.
+      ` Create an event in the authenticated user's primary Google Calendar.
         Infer the title and description from the user's request.
         Date and time rules:
         - Interpret today, tomorrow, and weekday references using the current date and time supplied in the conversation.
@@ -215,7 +214,7 @@ export const create_agent_graph = async (agent, user_id) => {
     final_tools.push(new DynamicStructuredTool({
       name: 'list_calendar_events',
       description:
-        ` Retrieve events from the authenticated user's primary Google Calendar.
+      ` Retrieve events from the authenticated user's primary Google Calendar.
         Use the current date and time supplied in the conversation to resolve requests such as today or tomorrow.
         Provide timeMin and timeMax as ISO date-time strings with timezone offsets.
         For today's meetings, use the beginning and end of today in the user's timezone.
@@ -241,7 +240,7 @@ export const create_agent_graph = async (agent, user_id) => {
     final_tools.push(new DynamicStructuredTool({
       name: 'instagram_post',
       description:
-        ` Publish an image to the authenticated user's connected Instagram account.
+      ` Publish an image to the authenticated user's connected Instagram account.
         Use this tool ONLY when the user explicitly requests an Instagram post or asks to publish an image to Instagram.
         Examples:
         - Post this image on Instagram.
@@ -255,10 +254,9 @@ export const create_agent_graph = async (agent, user_id) => {
         Requirements:
         - imageUrl must be a public HTTPS URL.
         - Generate a caption if one is not provided.
-        
+        - The application requires explicit user approval before publishing.
         - Never claim success unless publishing is confirmed.
       `,
-      // - The application requires explicit user approval before publishing.
       schema: z.object({
         image_url: z.string().url().refine((url) => url.startsWith('https://')).describe('public https image url from cloudinary'),
         caption: z.string().trim().max(2200).optional().describe('optional instagram caption')
@@ -281,8 +279,8 @@ export const create_agent_graph = async (agent, user_id) => {
   }
 
   const tool_node = new ToolNode(final_tools)
-  const approval_required_tools = new Set(['send_email', 'gmail_send', 'create_calendar_event', 'instagram_post'])
 
+  const approval_required_tools = new Set(['send_email', 'gmail_send', 'create_calendar_event', 'instagram_post'])
   const action_approval_node = (state) => {
     const messages = state.messages || []
     const last_message = messages[messages.length - 1]
@@ -472,12 +470,12 @@ export const resume_agent_graph = async ({ agent, thread_id, user_id, approved }
   )
 
   const last_message = result.messages[result.messages.length - 1].content
-  return res.status(200).json({
+  return {
     ai_response: last_message,
     interrupted: Boolean(result.__interrupt__?.length),
     interrupts: (result.__interrupt__ || []).map((item) => ({
       id: item.id,
       value: item.value
     }))
-  })
+  }
 }

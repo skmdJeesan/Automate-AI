@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react'
 import Header from '@/components/Header'
 import ApprovalCard from '@/components/ApprovalCard'
-import { ArrowUpIcon, Bot, ChevronDown, ImagePlus, Loader2, MessageCircle, Plus, Trash2, Workflow } from 'lucide-react'
+import { ArrowUpIcon, Bot, BotIcon, ChevronDown, ImagePlus, Loader2, MessageCircle, Plus, Trash2, Workflow } from 'lucide-react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@base-ui/react/button'
@@ -28,6 +28,7 @@ const Home = () => {
   const [messages, setMessages] = useState([])
   const [inputMessage, setInputMessage] = useState('')
   const [loading, setLoading] = useState(false)
+  const [aiLoading, setAiLoading] = useState(false)
 
   const [selectedImage, setSelectedImage] = useState(null) // frontend image
   const [uploadedImage, setUploadedImage] = useState(null) // backend image
@@ -60,6 +61,14 @@ const Home = () => {
     setUploadedImage(null)
     setImagePreview('')
     if (imageInputRef.current) imageInputRef.current.value = ''
+  }
+
+  const handleNewChat = () => {
+    if (aiLoading || approvalLoading || imageUploading || pendingApproval) return
+    setMessages([])
+    setInputMessage('')
+    setPendingApproval(null)
+    clearSelectedImage()
   }
 
   const uploadOnCloudinary = async () => {
@@ -185,18 +194,22 @@ const Home = () => {
       setPendingApproval(null)
     } finally {
       setApprovalLoading(false)
+      setLoading(false)
+      setAiLoading(false)
     }
   }
 
   const handleSendMessage = async (e) => {
     e.preventDefault()
-    if ((!inputMessage && !selectedImage) || imageUploading || approvalLoading || pendingApproval) return
+    if ((!inputMessage && !selectedImage) || approvalLoading || pendingApproval) return
     setLoading(true)
+    setAiLoading(true)
 
     const visibleText = inputMessage.trim()
     let msg = visibleText
     if (!visibleText) {
       setLoading(false)
+      setAiLoading(false)
       return
     }
 
@@ -210,6 +223,7 @@ const Home = () => {
           text: error instanceof Error ? `Image upload failed: ${error.message}` : 'Image upload failed.'
         }])
         setLoading(false)
+        setAiLoading(false)
         return
       }
     }
@@ -237,6 +251,7 @@ const Home = () => {
         }
         setMessages(prevMessages => [...prevMessages, aiMessage])
         setLoading(false)
+        setAiLoading(false)
       } catch (error) {
         console.log(error.response?.data?.message || error.message || 'An error occurred while processing your request.')
         const aiMessage = {
@@ -245,6 +260,7 @@ const Home = () => {
         }
         setMessages(prevMessages => [...prevMessages, aiMessage])
         setLoading(false)
+        setAiLoading(false)
       }
     } else {
       try {
@@ -258,6 +274,7 @@ const Home = () => {
         }
         setMessages(prevMessages => [...prevMessages, aiMessage])
         setLoading(false)
+        setAiLoading(false)
       } catch (error) {
         console.log(error.response?.data?.message || error.message || 'An error occurred while processing your request.')
         const aiMessage = {
@@ -266,6 +283,7 @@ const Home = () => {
         }
         setMessages(prevMessages => [...prevMessages, aiMessage])
         setLoading(false)
+        setAiLoading(false)
       }
     }
   }
@@ -295,7 +313,7 @@ const Home = () => {
                     </p>
                   </div>
                 )}
-                {messages.length > 0 && (
+                {(messages.length > 0 || aiLoading) && (
                   <div className="flex flex-1 flex-col gap-6">
                     {messages.map((message, index) => (
                       <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
@@ -314,7 +332,7 @@ const Home = () => {
                           :
                           <div className="flex gap-3 items-start w-[90%]">
                             <div className="h-7 w-7 bg-white rounded-md flex items-center justify-center shrink-0">
-                              <Workflow size={16} className="text-zinc-500" />
+                              <BotIcon size={15} className="text-zinc-500" />
                             </div>
                             <p className="whitespace-pre-wrap text-slate-300">{message.text}</p>
                           </div>
@@ -322,6 +340,14 @@ const Home = () => {
 
                       </div>
                     ))}
+                    {aiLoading && <div className='flex items-center gap-3'>
+                      <div className="grid size-8 place-items-center rounded-lg bg-white text-zinc-900">
+                        <BotIcon size={15} className='animate-pulse' />
+                      </div>
+                      <div className="text-base font-medium text-zinc-400">
+                        {imageUploading ? 'Uploading image to Cloudinary...' : `${selectedAgent || 'Automate AI'} is thinking...`}
+                      </div>
+                    </div>}
                   </div>
                 )}
                 <ApprovalCard
@@ -366,7 +392,7 @@ const Home = () => {
                       variant='ghost'
                       aria-label='Attach Image'
                       title='Attach Image'
-                      className='size-8 rounded-lg text-zinc-300 hover:bg-white/10 hover:text-white flex items-center justify-center cursor-pointer'
+                      className='size-8 rounded-lg text-zinc-300 bg-white/10 hover:bg-white/20 hover:text-white flex items-center justify-center cursor-pointer'
                     >
                       <input type="file" hidden ref={imageInputRef} onChange={(e) => handleSelectImage(e)} />
                       <ImagePlus size={16} />
@@ -414,12 +440,22 @@ const Home = () => {
                   </div>
                   <div className='flex items-center gap-2'>
                     <Button
+                      type="button"
+                      variant="ghost"
+                      disabled={aiLoading || approvalLoading || imageUploading || pendingApproval}
+                      onClick={handleNewChat}
+                      className="cursor-pointer h-8 rounded-lg px-3 text-xs text-zinc-400 bg-white/10 hover:bg-white/20 hover:text-white"
+                    >
+                      New Chat
+                    </Button>
+                    <Button
                       type="submit"
                       size="icon"
                       aria-label="Send message"
+                      disabled={aiLoading || imageUploading || approvalLoading}
                       className={`size-8 shrink-0 ${whiteBtn} disabled:bg-white/10 disabled:text-zinc-500`}
                     >
-                      {loading ? <Loader2 size={16} className="animate-spin" /> : <ArrowUpIcon size={16} />}
+                      <ArrowUpIcon size={16} />
                     </Button>
                   </div>
                 </div>

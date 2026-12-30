@@ -86,8 +86,8 @@ const CreateAgent = () => {
     setIsSubmitting(true);
     setError(null);
     try {
-      const res = await create_agent({name, instructions, knowledge, tools: selectedTools});
-      if(res?.response?.data?.message) {
+      const res = await create_agent({ name, instructions, knowledge, tools: selectedTools });
+      if (res?.response?.data?.message) {
         setError(res.message);
         setIsSubmitting(false);
         return;
@@ -106,16 +106,19 @@ const CreateAgent = () => {
       style={{ background: gradient_bg }}
     >
       <div className="relative z-10">
-        <header className="z-30 h-16 px-4 sm:px-6 flex items-center justify-between shrink-0">
-          <Link to={'/'} className="flex gap-2 items-center">
-            <div className="grid size-8 place-items-center rounded-lg bg-white text-zinc-900 shadow-[0_10px_40_px_rgba(255,255,255,0.12)]">
-              <Workflow size={14} />
-            </div>
-            <p className="text-xl font-medium tracking-tight text-zinc-200">Automate AI</p>
+        <header className="relative z-10 flex h-16 items-center justify-between px-4 sm:px-7">
+          <Link to="/" className="flex items-center gap-3">
+            <span className="grid size-9 place-items-center rounded-xl bg-white text-zinc-900 shadow-[0_10px_40px_rgba(255,255,255,0.12)]">
+              <Workflow size={17} />
+            </span>
+            <span className="text-base font-semibold tracking-tight text-zinc-200">Automate AI</span>
           </Link>
-          <Link to={`/`} className='flex items-center gap-2 text-sm text-zinc-400 hover:text-zinc-200 transition-colors duration-300'>
-            <ArrowLeft size={16} />
-            Back to Home
+          <Link
+            to="/"
+            className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white"
+          >
+            <ArrowLeft size={15} />
+            Back to chat
           </Link>
         </header>
         <main className='mx-auto w-full max-w-3xl px-5 pb-12 pt-10 sm:px-8 sm:pt-14'>
@@ -190,11 +193,10 @@ const CreateAgent = () => {
                 {available_tools.map((tool) => (
                   <div
                     key={tool.id}
-                    className={`flex items-center gap-3 rounded-xl p-3 cursor-pointer transition-colors ${
-                      selectedTools.includes(tool.id)
+                    className={`flex items-center gap-3 rounded-xl p-3 cursor-pointer transition-colors ${selectedTools.includes(tool.id)
                         ? 'bg-slate-200 text-black'
                         : 'bg-zinc-800 hover:bg-zinc-600'
-                    }`}
+                      }`}
                     onClick={() => toggleToolSelection(tool.id)}
                   >
                     <div className='size-8 rounded-lg bg-zinc-600 p-2 text-white'>
@@ -204,11 +206,10 @@ const CreateAgent = () => {
                       <span className='text-sm font-medium'>{tool.name}</span>
                       <p className='text-xs text-zinc-500'>{tool.description}</p>
                     </div>
-                    <span className={`ml-auto size-5 grid place-items-center rounded-full border border-white/10 transition-colors ${
-                      selectedTools.includes(tool.id)
+                    <span className={`ml-auto size-5 grid place-items-center rounded-full border border-white/10 transition-colors ${selectedTools.includes(tool.id)
                         ? 'bg-green-500 text-white'
                         : 'bg-zinc-800 text-zinc-500'
-                    }`}>
+                      }`}>
                       {selectedTools.includes(tool.id) && <Check size={14} />}
                     </span>
                   </div>

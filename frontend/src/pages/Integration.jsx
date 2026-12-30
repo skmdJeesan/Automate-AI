@@ -108,16 +108,19 @@ const Integration = () => {
       style={{ background: gradient_bg }}
     >
       <div className="relative z-10">
-        <header className="z-30 h-16 px-4 sm:px-6 flex items-center justify-between shrink-0">
-          <Link to={'/'} className="flex gap-2 items-center">
-            <div className="grid size-8 place-items-center rounded-lg bg-white text-zinc-900 shadow-[0_10px_40_px_rgba(255,255,255,0.12)]">
-              <Workflow size={14} />
-            </div>
-            <p className="text-xl font-medium tracking-tight text-zinc-200">Automate AI</p>
+        <header className="relative z-10 flex h-16 items-center justify-between px-4 sm:px-7">
+          <Link to="/" className="flex items-center gap-3">
+            <span className="grid size-9 place-items-center rounded-xl bg-white text-zinc-900 shadow-[0_10px_40px_rgba(255,255,255,0.12)]">
+              <Workflow size={17} />
+            </span>
+            <span className="text-base font-semibold tracking-tight text-zinc-200">Automate AI</span>
           </Link>
-          <Link to={`/`} className='flex items-center gap-2 text-sm text-zinc-400 hover:text-zinc-200 transition-colors duration-300'>
-            <ArrowLeft size={16} />
-            Back to Home
+          <Link
+            to="/"
+            className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white"
+          >
+            <ArrowLeft size={15} />
+            Back to chat
           </Link>
         </header>
 
@@ -188,11 +191,11 @@ const Integration = () => {
                   </div>
                 </CardContent>
               </Card>
-              })
+            })
             }
+          </div>
         </div>
       </div>
-    </div>
     </div >
   )
 }
