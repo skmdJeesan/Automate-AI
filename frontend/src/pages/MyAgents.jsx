@@ -67,6 +67,7 @@ const MyAgents = () => {
     gmail_send: 'Send Gmails',
     create_calendar_event: 'Google calendar',
     list_calendar_events: 'List Calendar Events',
+    image_analyser: 'Analyze Images',
     instagram_post: 'Post On Instagram'
   }
 

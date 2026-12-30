@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio, StdioServerTransport } from "@modelcontextprotocol/server/stdio";
-import { z } from "zod";
+import { success, z } from "zod";
 import axios from 'axios'
 import { TavilySearch } from "@langchain/tavily";
 import dotenv from 'dotenv'
@@ -9,6 +9,8 @@ import connect_db from "../config/db.js";
 import { decrypt } from "../config/encrypt-decrypt.js";
 import Integration from "../models/integration.model.js";
 import { google } from "googleapis";
+import { ChatGoogle } from "@langchain/google";
+import { HumanMessage } from "@langchain/core/messages";
 dotenv.config()
 
 const server = new McpServer({
@@ -439,8 +441,8 @@ server.registerTool(
 server.registerTool(
   'instagram_post',
   {
-    description: 
-    ` Publish an image to the authenticated user's connected Instagram account.
+    description:
+      ` Publish an image to the authenticated user's connected Instagram account.
       Use this tool ONLY when the user explicitly requests an Instagram post or asks to publish an image to Instagram.
       Supported image formats:
       - Meta's image publishing API accepts JPEG images only.
@@ -475,7 +477,7 @@ server.registerTool(
       const graph_url = `https://graph.facebook.com/${graph_version}`
 
       let final_image_url = image_url
-      if(final_image_url.includes('://cloudinary.com') && final_image_url.endsWith('.webp')) {
+      if (final_image_url.includes('://cloudinary.com') && final_image_url.endsWith('.webp')) {
         final_image_url.replace(/\.webp$/, '.jpg')
       }
 
@@ -523,7 +525,7 @@ server.registerTool(
       }
 
       const publish_response = await axios.post(`${graph_url}/${integration.provider_account_id}/media_publish`, null, {
-        params: {creation_id, access_token}
+        params: { creation_id, access_token }
       })
 
       return {
@@ -543,6 +545,87 @@ server.registerTool(
           type: 'text',
           text: `Instagram publishing failed: ${error?.response?.data?.error?.message || error.message || 'Unknown error.'}`
         }]
+      }
+    }
+  }
+)
+
+// image-analyser
+server.registerTool(
+  'image_analyser',
+  {
+    description: 
+    ` Analyze an image using this tool.
+      Use this tool whenever the user uploads or provides an image and asks a question about it, or simply wants to know what the image contains.
+      Examples:
+      - What is in this image?
+      - Describe this image.
+      - Explain this screenshot.
+      - Read the text in this image.
+      - Explain this code screenshot.
+      IMPORTANT:
+      - Analyze the image and answer the user's question.
+      - If the user only uploads an image without a question, describe the image and its important visible details.
+      - Never suggest publishing the image to Instagram unless the user explicitly asks to publish or post it.
+      - This tool only analyzes images. It never publishes them.
+    `,
+    inputSchema: z.object({
+      image_url: z.string().url().refine((url) => url.startsWith('https://')),
+      prompt: z.string().trim().max(2200).default('describe this image clearly and accurately.')
+    })
+  },
+  async ({ image_url, prompt }) => {
+    try {
+      const image_response = await fetch(image_url)
+      if (!image_response.ok) {
+        throw new Error(`failed to fetch image. status: ${image_response.status}`)
+      }
+      const array_buffer = await image_response.arrayBuffer()
+      const base64_image = Buffer.from(array_buffer).toString('base64')
+
+      const content_type = image_response.headers.get('content-type')
+
+      const image_analyser = new ChatGoogle({
+        apiKey: process.env.GOOGLE_API_KEY,
+        model: "gemini-4-hydrogen",
+        maxRetries: 2
+      });
+
+      const message = new HumanMessage({
+        content: [
+          {
+            type: 'text',
+            text: `${prompt}, describe this image clearly and accurately.`
+          },
+          {
+            type: 'image_url',
+            image_url: `data:${content_type};base64,${base64_image}`
+          }
+        ]
+      })
+
+      const response = await image_analyser.invoke([message])
+      // return response.content.trim()
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              success: true,
+              result: response.content
+            })
+          }
+        ]
+      }
+    } catch (error) {
+      console.error('Instagram caption generation failed:', error)
+      return {
+        content: [
+          {
+            type: 'text',
+            text: `image analysis failed ${error}`
+          }
+        ]
       }
     }
   }

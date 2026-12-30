@@ -3,7 +3,7 @@ import { Input } from '@base-ui/react/input';
 import { ArrowLeft, Bot, Check, Workflow } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { LuCalculator, LuInstagram } from "react-icons/lu";
+import { LuCalculator, LuImage, LuInstagram } from "react-icons/lu";
 import { CiGlobe } from "react-icons/ci";
 import { SiGmail } from "react-icons/si";
 import { MdOutgoingMail } from "react-icons/md";
@@ -27,6 +27,12 @@ const available_tools = [
     name: 'Web Search',
     icon: CiGlobe,
     description: 'Search the web for information and answers.',
+  },
+  {
+    id: 'image_analyser',
+    name: 'Analyze Images',
+    icon: LuImage,
+    description: 'Analyze images and answer questions about their contents.',
   },
   {
     id: 'gmail_read',

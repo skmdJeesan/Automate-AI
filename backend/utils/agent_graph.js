@@ -62,6 +62,7 @@ const generate_caption = async (image_url) => {
     const image_analyser = new ChatGoogle({
       apiKey: process.env.GOOGLE_API_KEY,
       model: "gemini-4-hydrogen",
+      maxRetries: 2
     });
 
     const message = new HumanMessage({
@@ -265,6 +266,21 @@ export const create_agent_graph = async (agent, user_id) => {
         auth_token: make_auth_token(user_id),
         image_url, caption: caption || await generate_caption(image_url)
       })
+    }))
+  }
+
+  const image_analyser_tool = find_mcp_tool(available_tools, ['image_analyser'])
+  if (selected_tools.has('image_analyser')) {
+    if (!image_analyser_tool) throw new Error('The selected image_analyser MCP tool is unavailable.')
+
+    final_tools.push(new DynamicStructuredTool({
+      name: 'image_analyser',
+      description: `Analyze an image and answer the user's question about its contents. Use this when the user asks about an image or wants it described. Do not use it to publish images.`,
+      schema: z.object({
+        image_url: z.string().url().refine((url) => url.startsWith('https://')).describe('Public HTTPS URL of the image'),
+        prompt: z.string().trim().max(2200).default('describe this image clearly and accurately.').describe('What to analyze or explain about the image')
+      }),
+      func: async ({ image_url, prompt }) => image_analyser_tool.invoke({ image_url, prompt })
     }))
   }
 
