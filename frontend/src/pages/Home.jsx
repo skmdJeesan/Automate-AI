@@ -296,9 +296,9 @@ const Home = () => {
       <div className="relative z-10 flex flex-col flex-1 min-h-0">
         <Header />
         <main classsName='flex min-h-0 flex-1 flex-col'>
-          <section className='flex flex-1 flex-col  justify-between h-[90vh]'>
+          <section className='flex flex-1 flex-col justify-between h-[90vh]'>
             <div className={`h-full flex-1 overflow-y-auto ${hideScrollbar}`}>
-              <div className="mx-auto flex h-full w-full max-w-3xl flex-col gap-5 px-4 py-8 sm:px-6">
+              <div className="mx-auto flex h-full w-full max-w-[800px] flex-col gap-5 px-4 py-8 sm:px-6">
                 {messages.length === 0 && (
                   <div className="flex flex-1 flex-col items-center justify-center pb-8 text-center">
                     <div className="mb-7 grid size-14 place-items-center rounded-2xl bg-white text-zinc-900">
@@ -319,16 +319,16 @@ const Home = () => {
                       <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                         {message.role === 'user'
                           ? <div className="flex gap-3 items-start">
-                            <div className="max-w-[85%] rounded-2xl bg-white/90 p-2 text-zinc-800">
-                              {message.imageUrl && (
-                                <img src={message.imageUrl} alt="Attached to message" className="mb-2 max-h-64 max-w-full rounded-xl object-contain" />
-                              )}
-                              <p className="whitespace-pre-wrap">{message.text}</p>
+                              <div className="max-w-[90%] rounded-2xl bg-white/90 px-2 py-0.5 text-zinc-800">
+                                {message.imageUrl && (
+                                  <img src={message.imageUrl} alt="Attached to message" className="mb-2 max-h-64 max-w-full rounded-xl object-contain" />
+                                )}
+                                <p className="whitespace-pre-wrap">{message.text}</p>
+                              </div>
+                              <div className="h-7 w-7 rounded-md flex items-center justify-center overflow-hidden">
+                                <img src={userData?.profile} alt="profile" className="w-full h-full object-cover" />
+                              </div>
                             </div>
-                            <div className="h-7 w-7 rounded-md flex items-center justify-center overflow-hidden">
-                              <img src={userData?.profile} alt="profile" className="w-full h-full object-cover" />
-                            </div>
-                          </div>
                           :
                           <div className="flex gap-3 items-start w-[90%]">
                             <div className="h-7 w-7 bg-white rounded-md flex items-center justify-center shrink-0">
@@ -359,7 +359,7 @@ const Home = () => {
             </div>
 
             <div className="z-20 w-full shrink-0 px-3 pb-3 pt-2 sm:px-5 sm:pb-4">
-              <form onSubmit={handleSendMessage} className={`mx-auto w-full max-w-2xl rounded-2xl p-3 transition-colors focus-within:border-white/25 ${darkPanel}`}>
+              <form onSubmit={handleSendMessage} className={`mx-auto w-full max-w-3xl rounded-2xl p-3 transition-colors focus-within:border-white/25 ${darkPanel}`}>
                 {imagePreview && (
                   <div className="mb-2 flex items-start gap-2 rounded-xl border border-white/10 bg-black/20 p-2">
                     <img src={imagePreview} alt="Selected upload preview" className="size-20 rounded-lg object-cover" />
@@ -382,7 +382,7 @@ const Home = () => {
                   }}
                   rows={2} name="message" id="message"
                   placeholder="Ask me anything..."
-                  className={`min-h-20 resize-none border-0 bg-transparent px-2 py-1.5 text-sm text-white shadow-none placeholder:text-zinc-500 focus-visible:ring-0 ${hideScrollbar}`}
+                  className={`min-h-15 resize-none border-0 bg-transparent px-2 py-1.5 text-sm text-white shadow-none placeholder:text-zinc-500 focus-visible:ring-0 ${hideScrollbar}`}
                 />
                 <div className="flex items-center justify-between gap-3 pt-2">
                   <div className="flex min-w-0 items-center gap-2">

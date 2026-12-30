@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Bot, IndianRupee, LogOut, Plus, Settings2, User, Workflow } from 'lucide-react'
+import { Bot, Coins, IndianRupee, LogOut, Plus, Settings2, User, Workflow } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from "@/components/ui/button"
 import {
@@ -100,7 +100,7 @@ const Header = () => {
             <DropdownMenuGroup>
               <DropdownMenuLabel className={`flex items-center gap-3 p-1`}>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-zinc-400">Credits left: {userData.credits}</p>
+                  <p className="truncate text-sm font-medium text-zinc-400 flex items-center gap-1.5"><Coins size={12} className='text-amber-400'/> {userData.credits} Credits left</p>
                 </div>
               </DropdownMenuLabel>
             </DropdownMenuGroup>

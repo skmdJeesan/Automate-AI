@@ -181,11 +181,12 @@ const Integration = () => {
                     ) : (
                       <button
                         onClick={() => hanndleConnect(integration.id, integration.provider)}
-                        disabled={isConnecting}
+                        disabled={isConnecting || integration.name === 'Instagram'}
+                        aria-label='Instagram integration is currently unavailable!'
                         className='cursor-pointer rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50'
                       >
-                        {isConnecting ? 'Connecting...' : 'Connect'}
-                        {!isConnecting && <ArrowUpRight size={16} className='ml-1 mr-1 inline-block' />}
+                        {isConnecting ? 'Connecting...' : integration.name === 'Instagram' ? 'Unavailable' :'Connect'}
+                        {!isConnecting && integration.name === 'Instagram' ? '' : <ArrowUpRight size={16} className='ml-1 mr-1 inline-block' />}
                       </button>
                     )}
                   </div>
